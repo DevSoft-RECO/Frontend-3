@@ -29,23 +29,6 @@
       </div>
     </div>
 
-    <!-- Banner info Endpoint Público -->
-    <div class="bg-slate-900 text-slate-100 rounded-xl p-4 border border-slate-700/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="text-xs sm:text-sm space-y-0.5">
-        <span class="inline-flex items-center gap-1.5 text-emerald-400 font-semibold uppercase tracking-wider text-xs">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          Endpoint Público (Sin Autenticación para Mercadeo-Movil)
-        </span>
-        <p class="font-mono text-slate-300 break-all">{{ publicEndpointUrl }}</p>
-      </div>
-      <button
-        @click="copiarEndpoint"
-        class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-medium text-slate-200 transition cursor-pointer"
-      >
-        {{ copiado ? '¡Copiado!' : 'Copiar URL' }}
-      </button>
-    </div>
-
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <!-- Lista de Ruletas -->
       <div class="lg:col-span-4 space-y-3">
@@ -770,7 +753,6 @@ const activeTab = ref('premios')
 const showRuletaModal = ref(false)
 const showPremioModal = ref(false)
 const saving = ref(false)
-const copiado = ref(false)
 const giroNotas = ref({})
 const savingGiroId = ref(null)
 const savedGiroId = ref(null)
@@ -816,11 +798,6 @@ watch(
   },
   { immediate: true }
 )
-
-const publicEndpointUrl = computed(() => {
-  const base = (import.meta.env.VITE_API_URL || window.location.origin).replace(/\/$/, '')
-  return `${base}/api/public/ruletas`
-})
 
 const premiosDisponiblesPreview = computed(() => {
   return (store.ruletaActual?.premios || []).filter(p => p.disponible)
@@ -920,12 +897,6 @@ async function cambiarTabGiros() {
   if (store.ruletaActual?.id) {
     await store.fetchGiros(store.ruletaActual.id, 1)
   }
-}
-
-function copiarEndpoint() {
-  navigator.clipboard?.writeText(publicEndpointUrl.value)
-  copiado.value = true
-  setTimeout(() => { copiado.value = false }, 2000)
 }
 
 function abrirModalRuleta(ruleta = null) {
