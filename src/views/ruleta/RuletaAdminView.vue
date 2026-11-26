@@ -538,6 +538,47 @@
             ></textarea>
           </div>
 
+          <!-- Imagen de Título (opcional, reemplaza título y descripción en la app) -->
+          <div class="rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900/40 p-3.5 space-y-3">
+            <label class="flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-gray-200 cursor-pointer">
+              <input v-model="formRuleta.usar_imagen_titulo" type="checkbox" class="rounded text-emerald-600 focus:ring-emerald-500" />
+              Usar imagen en lugar del título y descripción
+            </label>
+
+            <div v-if="formRuleta.usar_imagen_titulo" class="space-y-2.5">
+              <div class="w-full aspect-[3/1] rounded-lg border border-dashed border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 flex items-center justify-center overflow-hidden p-2">
+                <img
+                  v-if="tituloImagenPreviewUrl"
+                  :src="tituloImagenPreviewUrl"
+                  alt="Vista previa título"
+                  class="max-w-full max-h-full object-contain"
+                />
+                <span v-else class="text-xs text-gray-400 text-center px-3">
+                  Espacio fijo del título (PNG o WebP sin fondo)
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <input
+                  type="file"
+                  accept="image/png,image/webp"
+                  @change="onTituloImagenSeleccionada"
+                  class="block flex-1 text-xs text-gray-600 dark:text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 dark:file:bg-emerald-900/40 dark:file:text-emerald-300 cursor-pointer"
+                />
+                <button
+                  v-if="tituloImagenPreviewUrl"
+                  type="button"
+                  @click="quitarTituloImagen"
+                  class="text-xs text-red-500 hover:underline cursor-pointer shrink-0"
+                >
+                  Quitar imagen
+                </button>
+              </div>
+              <p class="text-[11px] text-gray-500 dark:text-gray-400">
+                Recomendado: PNG o WebP con fondo transparente (ej. 1000 × 320 px). Los márgenes transparentes vacíos se recortan automáticamente y la imagen siempre respeta la altura fija del título.
+              </p>
+            </div>
+          </div>
+
           <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
             <input v-model="formRuleta.activo" type="checkbox" class="rounded text-emerald-600 focus:ring-emerald-500" />
             Ruleta activa (visible en la app móvil)
@@ -738,10 +779,15 @@ const formRuleta = ref({
   id: null,
   nombre: '',
   descripcion: '',
+  usar_imagen_titulo: false,
+  eliminar_titulo_imagen: false,
   agencia_o_evento: '',
   agencia_id: null,
   activo: true
 })
+
+const tituloImagenFile = ref(null)
+const tituloImagenPreviewUrl = ref(null)
 
 const formPremio = ref({
   id: null,
@@ -883,40 +929,83 @@ function copiarEndpoint() {
 }
 
 function abrirModalRuleta(ruleta = null) {
+  tituloImagenFile.value = null
   if (ruleta) {
     formRuleta.value = {
       id: ruleta.id,
       nombre: ruleta.nombre,
       descripcion: ruleta.descripcion || '',
+      usar_imagen_titulo: !!ruleta.usar_imagen_titulo,
+      eliminar_titulo_imagen: false,
       agencia_o_evento: ruleta.agencia_o_evento || '',
       agencia_id: ruleta.agencia_id || null,
       activo: !!ruleta.activo
     }
+    tituloImagenPreviewUrl.value = ruleta.titulo_imagen_url || null
   } else {
     formRuleta.value = {
       id: null,
       nombre: '',
       descripcion: '',
+      usar_imagen_titulo: false,
+      eliminar_titulo_imagen: false,
       agencia_o_evento: '',
       agencia_id: null,
       activo: true
     }
+    tituloImagenPreviewUrl.value = null
   }
   showRuletaModal.value = true
 }
 
+function onTituloImagenSeleccionada(event) {
+  const file = event.target.files?.[0]
+  if (!file) return
+  tituloImagenFile.value = file
+  formRuleta.value.eliminar_titulo_imagen = false
+  tituloImagenPreviewUrl.value = URL.createObjectURL(file)
+}
+
+function quitarTituloImagen() {
+  tituloImagenFile.value = null
+  tituloImagenPreviewUrl.value = null
+  formRuleta.value.eliminar_titulo_imagen = true
+}
+
 async function guardarRuleta() {
+  if (formRuleta.value.usar_imagen_titulo && !tituloImagenPreviewUrl.value) {
+    Swal.fire({
+      icon: 'warning',
+      title: 'Falta la imagen del título',
+      text: 'Sube una imagen PNG o WebP sin fondo, o desmarca la opción de usar imagen como título.'
+    })
+    return
+  }
+
   saving.value = true
   try {
-    const payload = { ...formRuleta.value }
-    const id = payload.id
-    delete payload.id
+    const id = formRuleta.value.id
+    const fd = new FormData()
+    fd.append('nombre', formRuleta.value.nombre)
+    fd.append('descripcion', formRuleta.value.descripcion || '')
+    fd.append('agencia_o_evento', formRuleta.value.agencia_o_evento || '')
+    if (formRuleta.value.agencia_id !== null && formRuleta.value.agencia_id !== '') {
+      fd.append('agencia_id', String(formRuleta.value.agencia_id))
+    }
+    fd.append('usar_imagen_titulo', formRuleta.value.usar_imagen_titulo ? '1' : '0')
+    fd.append('activo', formRuleta.value.activo ? '1' : '0')
+    if (formRuleta.value.eliminar_titulo_imagen) {
+      fd.append('eliminar_titulo_imagen', '1')
+    }
+    if (tituloImagenFile.value) {
+      fd.append('titulo_imagen', tituloImagenFile.value)
+    }
 
     let saved
     if (id) {
-      saved = await store.actualizarRuleta(id, payload)
+      saved = await store.actualizarRuleta(id, fd)
     } else {
-      saved = await store.crearRuleta(payload)
+      saved = await store.crearRuleta(fd)
       await seleccionarRuleta(saved.id)
     }
     showRuletaModal.value = false

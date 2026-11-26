@@ -45,13 +45,21 @@ export const useRuletaStore = defineStore('ruleta', () => {
   }
 
   async function crearRuleta(payload) {
-    const { data } = await api.post('/ruleta/ruletas', payload)
+    const config = payload instanceof FormData
+      ? { headers: { 'Content-Type': 'multipart/form-data' } }
+      : {}
+    const { data } = await api.post('/ruleta/ruletas', payload, config)
     await fetchRuletas()
     return data.data
   }
 
   async function actualizarRuleta(id, payload) {
-    const { data } = await api.put(`/ruleta/ruletas/${id}`, payload)
+    const isForm = payload instanceof FormData
+    const { data } = isForm
+      ? await api.post(`/ruleta/ruletas/${id}`, payload, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        })
+      : await api.put(`/ruleta/ruletas/${id}`, payload)
     await fetchRuletas()
     if (ruletaActual.value?.id === id) {
       await fetchRuletaDetalle(id)
