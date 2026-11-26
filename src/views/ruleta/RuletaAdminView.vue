@@ -242,10 +242,22 @@
 
                 <!-- Listado de Premios -->
                 <div class="xl:col-span-7 space-y-3">
-                  <div class="flex items-center justify-between">
-                    <h3 class="font-bold text-gray-800 dark:text-white text-sm uppercase tracking-wider">
-                      Segmentos / Premios
-                    </h3>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <h3 class="font-bold text-gray-800 dark:text-white text-sm uppercase tracking-wider">
+                        Segmentos / Premios
+                      </h3>
+                      <span
+                        v-if="premiosDisponiblesPreview.length > 0"
+                        class="px-2 py-0.5 rounded-full text-[11px] font-semibold"
+                        :class="Math.abs(sumaProbabilidadesActivas - 100) < 0.05
+                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'
+                          : 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300'"
+                        title="La app normaliza automáticamente estos pesos sobre el 100% real entre los segmentos disponibles"
+                      >
+                        Suma prob.: {{ sumaProbabilidadesActivas.toFixed(1).replace(/\.0$/, '') }}%{{ Math.abs(sumaProbabilidadesActivas - 100) >= 0.05 ? ' (auto-normalizada)' : '' }}
+                      </span>
+                    </div>
                     <button
                       @click="abrirModalPremio()"
                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer"
@@ -303,9 +315,9 @@
                             <span
                               v-if="p.disponible"
                               class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"
-                              title="Probabilidad automática proporcional al stock disponible (no manipulable)"
+                              :title="`Probabilidad configurada: ${Number(p.probabilidad ?? 10).toFixed(1).replace(/\.0$/, '')} (independiente del stock)`"
                             >
-                              {{ calcularProbabilidad(p) }}% prob.
+                              {{ calcularProbabilidad(p) }}% real (peso {{ Number(p.probabilidad ?? 10).toFixed(1).replace(/\.0$/, '') }})
                             </span>
                           </div>
                         </div>
@@ -314,7 +326,13 @@
                       <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                         <div class="flex items-center gap-1.5">
                           <span
-                            v-if="p.stock_ilimitado"
+                            v-if="!p.es_premio"
+                            class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300"
+                          >
+                            Sin stock
+                          </span>
+                          <span
+                            v-else-if="p.stock_ilimitado"
                             class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300"
                           >
                             Ilimitado
@@ -386,20 +404,25 @@
                   <thead class="bg-gray-50 dark:bg-gray-900/60 text-xs uppercase text-gray-500 dark:text-gray-400">
                     <tr>
                       <th class="px-4 py-3 text-left">Fecha y Hora</th>
+                      <th class="px-4 py-3 text-left">Agencia</th>
                       <th class="px-4 py-3 text-left">Resultado</th>
                       <th class="px-4 py-3 text-left">Tipo</th>
+                      <th class="px-4 py-3 text-left">Ganador / Nota (Opcional)</th>
                       <th class="px-4 py-3 text-left">Dispositivo</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-gray-100 dark:divide-gray-700/70">
                     <tr v-if="store.loadingGiros">
-                      <td colspan="4" class="px-4 py-8 text-center text-gray-500">Cargando historial...</td>
+                      <td colspan="6" class="px-4 py-8 text-center text-gray-500">Cargando historial...</td>
                     </tr>
                     <tr v-else-if="store.giros.length === 0">
-                      <td colspan="4" class="px-4 py-8 text-center text-gray-500">Aún no se han registrado giros en esta ruleta.</td>
+                      <td colspan="6" class="px-4 py-8 text-center text-gray-500">Aún no se han registrado giros en esta ruleta.</td>
                     </tr>
                     <tr v-for="g in store.giros" :key="g.id" class="hover:bg-gray-50 dark:hover:bg-gray-700/30">
                       <td class="px-4 py-2.5 text-gray-600 dark:text-gray-300 whitespace-nowrap">{{ formatFecha(g.created_at) }}</td>
+                      <td class="px-4 py-2.5 text-gray-700 dark:text-gray-200 whitespace-nowrap font-medium">
+                        {{ g.agencia_nombre || '-' }}
+                      </td>
                       <td class="px-4 py-2.5 font-semibold text-gray-900 dark:text-white">{{ g.premio_nombre }}</td>
                       <td class="px-4 py-2.5">
                         <span
@@ -411,7 +434,29 @@
                           {{ g.es_premio ? 'Premio' : 'Consuelo' }}
                         </span>
                       </td>
-                      <td class="px-4 py-2.5 text-gray-500 dark:text-gray-400">{{ g.dispositivo || 'App Móvil' }}</td>
+                      <td class="px-4 py-2.5 min-w-[230px]">
+                        <div class="flex items-center gap-1.5">
+                          <input
+                            v-model="giroNotas[g.id]"
+                            type="text"
+                            maxlength="500"
+                            placeholder="Nombre, DPI o referencia..."
+                            @keyup.enter="guardarObservacionGiro(g)"
+                            class="w-full rounded-md border border-gray-300 dark:border-gray-600 px-2.5 py-1 text-xs dark:bg-gray-700 dark:text-white focus:border-emerald-500 focus:outline-none"
+                          />
+                          <button
+                            @click="guardarObservacionGiro(g)"
+                            :disabled="savingGiroId === g.id"
+                            class="shrink-0 px-2.5 py-1 rounded-md text-xs font-semibold transition cursor-pointer disabled:opacity-50"
+                            :class="savedGiroId === g.id
+                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+                              : 'bg-emerald-600 hover:bg-emerald-700 text-white'"
+                          >
+                            {{ savingGiroId === g.id ? '...' : (savedGiroId === g.id ? '✓' : 'Guardar') }}
+                          </button>
+                        </div>
+                      </td>
+                      <td class="px-4 py-2.5 text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ g.dispositivo || 'App Móvil' }}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -591,34 +636,27 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Stock Inicial</label>
-              <input
-                v-model.number="formPremio.stock_inicial"
-                type="number"
-                min="0"
-                :disabled="formPremio.stock_ilimitado"
-                class="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm dark:bg-gray-700 dark:text-white disabled:opacity-50"
-              />
-            </div>
-            <div>
-              <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Stock Actual</label>
-              <input
-                v-model.number="formPremio.stock_actual"
-                type="number"
-                min="0"
-                :disabled="formPremio.stock_ilimitado"
-                class="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm dark:bg-gray-700 dark:text-white disabled:opacity-50"
-              />
-            </div>
+          <!-- Probabilidad configurable -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Probabilidad / Peso (%) *
+            </label>
+            <input
+              v-model.number="formPremio.probabilidad"
+              type="number"
+              step="any"
+              min="0.01"
+              max="1000"
+              required
+              placeholder="Ej. 10"
+              class="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm dark:bg-gray-700 dark:text-white"
+            />
+            <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-1">
+              Independiente del stock. Si la suma de todos los segmentos activos no es 100%, la ruleta los normaliza proporcionalmente de forma automática.
+            </p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-            <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
-              <input v-model="formPremio.stock_ilimitado" type="checkbox" class="rounded text-emerald-600" />
-              Stock ilimitado
-            </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
               <input v-model="formPremio.es_premio" type="checkbox" class="rounded text-emerald-600" />
               Es premio ganador
@@ -627,6 +665,43 @@
               <input v-model="formPremio.activo" type="checkbox" class="rounded text-emerald-600" />
               Segmento activo
             </label>
+          </div>
+
+          <div v-if="formPremio.es_premio" class="space-y-3">
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Stock Inicial</label>
+                <input
+                  v-model.number="formPremio.stock_inicial"
+                  type="number"
+                  min="0"
+                  :disabled="formPremio.stock_ilimitado"
+                  class="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm dark:bg-gray-700 dark:text-white disabled:opacity-50"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Stock Actual</label>
+                <input
+                  v-model.number="formPremio.stock_actual"
+                  type="number"
+                  min="0"
+                  :disabled="formPremio.stock_ilimitado"
+                  class="w-full rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-2 text-sm dark:bg-gray-700 dark:text-white disabled:opacity-50"
+                />
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+              <input v-model="formPremio.stock_ilimitado" type="checkbox" class="rounded text-emerald-600" />
+              Stock ilimitado (no se descuenta al ganar)
+            </label>
+          </div>
+
+          <div
+            v-else
+            class="rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300"
+          >
+            Casilla sin premio (Consuelo): no requiere stock; únicamente utiliza la probabilidad configurada arriba.
           </div>
 
           <div class="flex justify-end gap-2 pt-2">
@@ -644,7 +719,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import Swal from 'sweetalert2'
 import { useRuletaStore } from '@/stores/ruleta'
 
@@ -655,6 +730,9 @@ const showRuletaModal = ref(false)
 const showPremioModal = ref(false)
 const saving = ref(false)
 const copiado = ref(false)
+const giroNotas = ref({})
+const savingGiroId = ref(null)
+const savedGiroId = ref(null)
 
 const formRuleta = ref({
   id: null,
@@ -669,6 +747,7 @@ const formPremio = ref({
   id: null,
   nombre: '',
   modo_visualizacion: 'texto',
+  probabilidad: 10,
   stock_inicial: 10,
   stock_actual: 10,
   stock_ilimitado: false,
@@ -679,6 +758,18 @@ const formPremio = ref({
 
 const imagenFile = ref(null)
 const imagenPreviewUrl = ref(null)
+
+watch(
+  () => store.giros,
+  (lista) => {
+    const mapa = {}
+    for (const g of lista || []) {
+      mapa[g.id] = g.observacion_ganador || ''
+    }
+    giroNotas.value = mapa
+  },
+  { immediate: true }
+)
 
 const publicEndpointUrl = computed(() => {
   const base = (import.meta.env.VITE_API_URL || window.location.origin).replace(/\/$/, '')
@@ -695,23 +786,18 @@ const stockTotalActual = computed(() => {
     .reduce((acc, p) => acc + (p.stock_actual || 0), 0)
 })
 
-const pesoIlimitadoActual = computed(() => {
-  const limitados = premiosDisponiblesPreview.value.filter(p => !p.stock_ilimitado && p.stock_actual > 0)
-  if (limitados.length === 0) return 1
-  const suma = limitados.reduce((acc, p) => acc + p.stock_actual, 0)
-  return Math.max(1, Math.floor(suma / limitados.length))
-})
-
-const totalBoletosActual = computed(() => {
+const sumaProbabilidadesActivas = computed(() => {
   return premiosDisponiblesPreview.value.reduce((acc, p) => {
-    return acc + (p.stock_ilimitado ? pesoIlimitadoActual.value : Math.max(1, p.stock_actual || 0))
+    const prob = Number(p.probabilidad ?? 10)
+    return acc + (prob > 0 ? prob : 0.01)
   }, 0)
 })
 
 function calcularProbabilidad(premio) {
-  if (!premio.disponible || totalBoletosActual.value <= 0) return '0.0'
-  const peso = premio.stock_ilimitado ? pesoIlimitadoActual.value : Math.max(1, premio.stock_actual || 0)
-  return ((peso / totalBoletosActual.value) * 100).toFixed(1)
+  if (!premio.disponible || sumaProbabilidadesActivas.value <= 0) return '0.0'
+  const prob = Number(premio.probabilidad ?? 10)
+  const peso = prob > 0 ? prob : 0.01
+  return ((peso / sumaProbabilidadesActivas.value) * 100).toFixed(1)
 }
 
 const svgSlices = computed(() => {
@@ -881,6 +967,7 @@ function abrirModalPremio(premio = null) {
       id: premio.id,
       nombre: premio.nombre,
       modo_visualizacion: premio.modo_visualizacion || 'texto',
+      probabilidad: Number(premio.probabilidad ?? 10),
       stock_inicial: premio.stock_inicial,
       stock_actual: premio.stock_actual,
       stock_ilimitado: !!premio.stock_ilimitado,
@@ -894,6 +981,7 @@ function abrirModalPremio(premio = null) {
       id: null,
       nombre: '',
       modo_visualizacion: 'texto',
+      probabilidad: 10,
       stock_inicial: 10,
       stock_actual: 10,
       stock_ilimitado: false,
@@ -925,12 +1013,14 @@ async function guardarPremio() {
   saving.value = true
   try {
     const fd = new FormData()
+    const esPremio = !!formPremio.value.es_premio
     fd.append('nombre', formPremio.value.nombre)
     fd.append('modo_visualizacion', formPremio.value.modo_visualizacion)
-    fd.append('stock_inicial', String(formPremio.value.stock_inicial ?? 0))
-    fd.append('stock_actual', String(formPremio.value.stock_actual ?? 0))
-    fd.append('stock_ilimitado', formPremio.value.stock_ilimitado ? '1' : '0')
-    fd.append('es_premio', formPremio.value.es_premio ? '1' : '0')
+    fd.append('probabilidad', String(Math.max(0.01, Number(formPremio.value.probabilidad) || 10)))
+    fd.append('stock_inicial', String(esPremio ? (formPremio.value.stock_inicial ?? 0) : 0))
+    fd.append('stock_actual', String(esPremio ? (formPremio.value.stock_actual ?? 0) : 0))
+    fd.append('stock_ilimitado', (!esPremio || formPremio.value.stock_ilimitado) ? '1' : '0')
+    fd.append('es_premio', esPremio ? '1' : '0')
     fd.append('activo', formPremio.value.activo ? '1' : '0')
 
     if (formPremio.value.eliminar_imagen) {
@@ -996,6 +1086,22 @@ async function confirmarResetStock() {
     Swal.fire({ icon: 'success', title: 'Stock restaurado', timer: 1300, showConfirmButton: false })
   } catch (e) {
     Swal.fire({ icon: 'error', title: 'Error', text: e.response?.data?.message || 'No se pudo restaurar el stock' })
+  }
+}
+
+async function guardarObservacionGiro(giro) {
+  savingGiroId.value = giro.id
+  try {
+    const nota = (giroNotas.value[giro.id] || '').trim()
+    await store.actualizarGiro(giro.id, nota)
+    savedGiroId.value = giro.id
+    setTimeout(() => {
+      if (savedGiroId.value === giro.id) savedGiroId.value = null
+    }, 1500)
+  } catch (e) {
+    Swal.fire({ icon: 'error', title: 'Error', text: e.response?.data?.message || 'No se pudo guardar la nota del giro' })
+  } finally {
+    savingGiroId.value = null
   }
 }
 

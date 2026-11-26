@@ -120,6 +120,17 @@ export const useRuletaStore = defineStore('ruleta', () => {
     }
   }
 
+  async function actualizarGiro(giroId, observacionGanador) {
+    const { data } = await api.put(`/ruleta/giros/${giroId}`, {
+      observacion_ganador: observacionGanador || null
+    })
+    const idx = giros.value.findIndex(g => g.id === giroId)
+    if (idx !== -1 && data.data) {
+      giros.value[idx] = { ...giros.value[idx], observacion_ganador: data.data.observacion_ganador }
+    }
+    return data.data
+  }
+
   return {
     ruletas,
     ruletaActual,
@@ -140,6 +151,7 @@ export const useRuletaStore = defineStore('ruleta', () => {
     actualizarPremio,
     eliminarPremio,
     resetStock,
-    fetchGiros
+    fetchGiros,
+    actualizarGiro
   }
 })
