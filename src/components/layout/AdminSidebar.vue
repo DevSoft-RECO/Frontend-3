@@ -232,6 +232,16 @@ const menuItems = computed(() => {
         })
     }
 
+    // Ruleta de Premios (App Móvil)
+    if (authStore.hasPermission('ruleta-mercadeo') || authStore.hasRole('Super Admin')) {
+        items.push({
+            id: 'ruleta-premios',
+            label: 'Ruleta de Premios',
+            route: '/admin/ruleta',
+            iconSvg: '<circle cx="12" cy="12" r="9" stroke-linecap="round" stroke-linejoin="round" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v9l6 6M12 12l-6 6M12 12H3" />'
+        })
+    }
+
     // Auditoría Group
     if (authStore.hasPermission('auditoria_mercadeo')) {
         items.push({

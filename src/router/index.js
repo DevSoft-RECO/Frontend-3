@@ -184,6 +184,13 @@ const router = createRouter({
           name: 'cartilla-agencia-balance',
           component: () => import('@/views/cartilla/BalanceInventarioView.vue'),
           meta: { title: 'Cartilla Agencia - Balance de Inventario', permissionsAny: ['admin_promocion', 'edicion_promocion_agencia', 'lectura_promocion_agencia', 'cartilla_operativo', 'cartilla_consultor'] }
+        },
+        // MÓDULO RULETA DE PREMIOS (APP MÓVIL)
+        {
+          path: 'ruleta',
+          name: 'ruleta-admin',
+          component: () => import('@/views/ruleta/RuletaAdminView.vue'),
+          meta: { title: 'Ruleta de Premios', permissionsAny: ['ruleta-mercadeo'] }
         }
       ]
     },
