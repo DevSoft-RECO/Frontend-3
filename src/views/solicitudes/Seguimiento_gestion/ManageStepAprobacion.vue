@@ -225,6 +225,6 @@ const save = async () => {
 
 const openDoc = async () => {
     const url = await store.getFileUrl(props.request.id, 'firmado')
-    if(url) window.open(url, '_blank')
+    if (url && /^https?:\/\//i.test(url)) window.open(url, '_blank', 'noopener,noreferrer')
 }
 </script>

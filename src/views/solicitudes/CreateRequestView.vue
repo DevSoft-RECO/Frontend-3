@@ -372,7 +372,7 @@ const openCurrentDocument = async () => {
     if(!form.id) return
     try {
         const url = await store.getFileUrl(form.id, 'adjunto')
-        if(url) window.open(url, '_blank')
+        if (url && /^https?:\/\//i.test(url)) window.open(url, '_blank', 'noopener,noreferrer')
     } catch(e) { console.error(e) }
 }
 

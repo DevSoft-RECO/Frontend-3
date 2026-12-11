@@ -22,6 +22,7 @@
 <script setup>
 import { ref } from 'vue';
 import { useSolicitudesStore } from '@/stores/solicitudes';
+import { openSafeUrl } from '@/utils/security';
 
 const props = defineProps({
     id: { type: [Number, String], required: true },
@@ -38,8 +39,8 @@ const handleClick = async () => {
     loading.value = true;
     try {
         const url = await store.getFileUrl(props.id, props.type);
-        if(url) {
-            window.open(url, '_blank');
+        if (url && openSafeUrl(url)) {
+            return;
         } else {
             alert("No se pudo obtener la URL del archivo.");
         }

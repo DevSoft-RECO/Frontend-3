@@ -24,6 +24,7 @@
 <script setup>
 import { ref, onMounted, watch } from 'vue';
 import { useSolicitudesStore } from '@/stores/solicitudes';
+import { openSafeUrl } from '@/utils/security';
 
 const props = defineProps({
     id: { type: [Number, String], required: true },
@@ -59,7 +60,7 @@ const fetchSecureUrl = async () => {
 };
 
 const openFull = () => {
-    if(imageUrl.value) window.open(imageUrl.value, '_blank');
+    if (imageUrl.value) openSafeUrl(imageUrl.value);
 }
 
 onMounted(fetchSecureUrl);
