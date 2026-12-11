@@ -151,19 +151,14 @@ const userInitials = computed(() => {
     return (userName.value || "U").substring(0, 2).toUpperCase()
 })
 
-// === LÓGICA DE RETORNO DESTRUCTIVO ===
-const handleReturnToMother = () => {
-    // 1. Destrucción local profunda para garantizar recarga SSO al volver
-    authStore.logout(); 
-    
-    // 2. Redirección limpia a la URL visual de la Madre
-    const motherAppUrl = import.meta.env.VITE_MOTHER_APP_URL || 'http://localhost:5173';
-    window.location.href = motherAppUrl;
+// === LÓGICA DE RETORNO AL PORTAL (solo cierra cookies de esta hija) ===
+const handleReturnToMother = async () => {
+    await authStore.returnToPortal();
 }
 
 // Asegurar que tenemos datos al cargar
 onMounted(async () => {
-    if (!authStore.user && authStore.token) {
+    if (!authStore.user) {
         await authStore.fetchUser()
     }
     if (!catalogosStore.agencias.length) {

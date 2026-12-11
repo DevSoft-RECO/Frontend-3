@@ -97,6 +97,7 @@
 <script setup>
 import { ref, reactive, onMounted, onUnmounted } from 'vue'
 import { useSolicitudesStore } from '@/stores/solicitudes'
+import api from '@/api/axios'
 import BaseTable from '@/components/ui/BaseTable.vue'
 import ManagementModal from './Seguimiento_gestion/ManagementModal.vue'
 import Swal from 'sweetalert2'
@@ -196,40 +197,28 @@ const closeModal = () => {
     selectedItem.value = null
 }
 
-const exportCsv = () => {
-    const token = sessionStorage.getItem('access_token')
-    const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000'
-    const url = `${baseUrl}/api/solicitudes/export/csv`
-
-    // Create a temporary link to trigger download
-    const link = document.createElement('a')
-    link.href = url
-    link.setAttribute('download', '')
-    link.style.display = 'none'
-
-    // Add authorization header via fetch and blob
-    fetch(url, {
-        headers: {
-            'Authorization': `Bearer ${token}`
-        }
-    })
-    .then(response => response.blob())
-    .then(blob => {
-        const blobUrl = window.URL.createObjectURL(blob)
+const exportCsv = async () => {
+    try {
+        const response = await api.get('/solicitudes/export/csv', {
+            responseType: 'blob'
+        })
+        const blobUrl = window.URL.createObjectURL(response.data)
+        const link = document.createElement('a')
         link.href = blobUrl
+        link.setAttribute('download', 'solicitudes_export.csv')
+        link.style.display = 'none'
         document.body.appendChild(link)
         link.click()
         document.body.removeChild(link)
         window.URL.revokeObjectURL(blobUrl)
-    })
-    .catch(error => {
+    } catch (error) {
         console.error('Error downloading CSV:', error)
         Swal.fire({
             icon: 'error',
             title: 'Error de Exportación',
             text: 'Hubo un problema al descargar el archivo CSV.'
         })
-    })
+    }
 }
 
 </script>

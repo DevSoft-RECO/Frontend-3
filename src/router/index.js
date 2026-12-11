@@ -200,92 +200,88 @@ const router = createRouter({
 })
 
 // --- GUARDIA DE NAVEGACIÓN ---
-// --- GUARDIA DE NAVEGACIÓN ---
 router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore()
 
-  // 0. Si vamos al Callback (Legacy) o Unauthorized, dejamos pasar SIEMPRE
-  // Nota: Con la lógica anterior, el 'CallbackView' ya casi no se usará si entra por aquí,
-  // pero lo dejamos por compatibilidad o fallback explícito.
+  // 0. Si vamos al Callback o Unauthorized, dejamos pasar SIEMPRE
   if (to.name === 'callback' || to.name === 'unauthorized') {
     return next()
   }
 
-  const isAuthenticated = !!authStore.token
-
-  // Caso 1: Ruta requiere Auth y no tenemos token
-  if (to.matched.some(record => record.meta.requiresAuth) || to.path === '/') {
-    if (!isAuthenticated) {
-      console.log("🔒 Acceso Hija: Usuario sin sesión. Iniciando flujo SSO...");
-      authStore.login(to.fullPath); // Guardar URL original
-      return next(false); // CRÍTICO: Bloqueamos a Vue Router mientras redirecciona
+  // 1. Validar sesión real contra /api/me (cookie HttpOnly) al cargar la pestaña
+  if (!authStore.isReady) {
+    try {
+      await authStore.fetchUser()
+    } catch {
+      // Error de red/servidor: continuar evaluación según estado actual
     }
   }
 
-  // Caso 2: Estamos autenticados, verificar identidad y permisos
-  if (isAuthenticated) {
-    // Asegurar que el usuario esté cargado
-    if (!authStore.isReady || !authStore.user) {
-      try {
-        await authStore.fetchUser();
-      } catch {
-        // RE-AUTENTICACIÓN FLUIDA:
-        // Si el token falló, intentamos PKCE silencioso antes de rendirnos
-        console.log("🔒 Re-autenticación fallida. Iniciando flujo SSO...");
-        authStore.login(to.fullPath);
-        return next(false);
-      }
-    }
+  // Si el backend respondió 403 (sin Super Admin ni app_mercadeo), mostrar pantalla de acceso denegado
+  if (authStore.isForbidden) {
+    return next({ name: 'unauthorized' })
+  }
 
+  const isAuthenticated = !!authStore.user
+
+  // 2. Ruta requiere Auth y no hay sesión activa
+  if (to.matched.some((record) => record.meta.requiresAuth) || to.path === '/') {
+    if (!isAuthenticated) {
+      console.log('🔒 Acceso Hija: Usuario sin sesión. Iniciando flujo SSO...')
+      authStore.login(to.fullPath)
+      return next(false)
+    }
+  }
+
+  // 3. Verificar permisos y roles sobre la sesión ya validada
+  if (isAuthenticated) {
     // Verificar Permiso único
     if (to.meta.permission && !authStore.hasPermission(to.meta.permission)) {
-      
       // Auto-enrutamiento dinámico si falla al entrar a la página principal
       if (to.path === '/admin/dashboard') {
-        const availableRoutes = router.getRoutes().filter(r => r.path.startsWith('/admin/') && r.path !== '/admin/dashboard');
-        
+        const availableRoutes = router
+          .getRoutes()
+          .filter((r) => r.path.startsWith('/admin/') && r.path !== '/admin/dashboard')
+
         for (const route of availableRoutes) {
-          // Evaluar permiso único
           if (route.meta.permission && authStore.hasPermission(route.meta.permission)) {
-            console.warn(`Redireccionando a ruta permitida: ${route.path}`);
-            return next(route.path);
+            console.warn(`Redireccionando a ruta permitida: ${route.path}`)
+            return next(route.path)
           }
-          // Evaluar permisos multiples (permissionsAny)
           if (route.meta.permissionsAny && Array.isArray(route.meta.permissionsAny)) {
-            if (route.meta.permissionsAny.some(p => authStore.hasPermission(p))) {
-              console.warn(`Redireccionando a ruta permitida: ${route.path}`);
-              return next(route.path);
+            if (route.meta.permissionsAny.some((p) => authStore.hasPermission(p))) {
+              console.warn(`Redireccionando a ruta permitida: ${route.path}`)
+              return next(route.path)
             }
           }
         }
       }
 
-      const motherAppUrl = import.meta.env.VITE_MOTHER_APP_URL || 'http://localhost:5173';
-      console.warn(`⛔ Acceso denegado: Usuario no tiene el permiso '${to.meta.permission}'. Redirigiendo a App Madre...`);
-      window.location.href = `${motherAppUrl}/apps`;
-      return;
+      const motherAppUrl = import.meta.env.VITE_MOTHER_APP_URL || 'http://localhost:5173'
+      console.warn(`⛔ Acceso denegado: Usuario no tiene el permiso '${to.meta.permission}'. Redirigiendo a App Madre...`)
+      window.location.href = `${motherAppUrl}/apps`
+      return
     }
 
     // Verificar Permisos opcionales (al menos uno)
     if (to.meta.permissionsAny && Array.isArray(to.meta.permissionsAny)) {
-      const hasAny = to.meta.permissionsAny.some(p => authStore.hasPermission(p) || authStore.hasRole('Super Admin'))
+      const hasAny = to.meta.permissionsAny.some(
+        (p) => authStore.hasPermission(p) || authStore.hasRole('Super Admin')
+      )
       if (!hasAny) {
-        const motherAppUrl = import.meta.env.VITE_MOTHER_APP_URL || 'http://localhost:5173';
-        console.warn(`⛔ Acceso denegado: Usuario no tiene ninguno de los permisos requeridos. Redirigiendo a App Madre...`);
-        window.location.href = `${motherAppUrl}/apps`;
-        return;
+        const motherAppUrl = import.meta.env.VITE_MOTHER_APP_URL || 'http://localhost:5173'
+        console.warn('⛔ Acceso denegado: Usuario no tiene ninguno de los permisos requeridos. Redirigiendo a App Madre...')
+        window.location.href = `${motherAppUrl}/apps`
+        return
       }
     }
 
-
     // Verificar Rol
     if (to.meta.role && !authStore.hasRole(to.meta.role)) {
-      // Usuario logueado pero SIN ROL -> Redirigir a App Madre
-      const motherAppUrl = import.meta.env.VITE_MOTHER_APP_URL || 'http://localhost:5173';
-
-      console.warn(`⛔ Acceso denegado: Usuario no tiene el rol '${to.meta.role}'. Redirigiendo a App Madre...`);
-      window.location.href = `${motherAppUrl}/apps`;
-      return;
+      const motherAppUrl = import.meta.env.VITE_MOTHER_APP_URL || 'http://localhost:5173'
+      console.warn(`⛔ Acceso denegado: Usuario no tiene el rol '${to.meta.role}'. Redirigiendo a App Madre...`)
+      window.location.href = `${motherAppUrl}/apps`
+      return
     }
   }
 

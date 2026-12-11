@@ -1,4 +1,6 @@
 import { preparePKCE } from '@/utils/auth-crypto';
+import { AUTH_KEYS, TAB_ID } from '@/utils/auth-keys';
+import api from '@/api/axios';
 
 const MOTHER_API_URL = import.meta.env.VITE_MOTHER_API_URL || 'http://localhost:8000';
 const CLIENT_ID = import.meta.env.VITE_CLIENT_ID;
@@ -18,19 +20,38 @@ export default {
 
     // Anti-Race Condition: setTimeout de 150ms
     setTimeout(() => {
-        window.location.href = authUrl.toString();
+      window.location.href = authUrl.toString();
     }, 150);
   },
 
-  logout() {
+  async logoutDaughterOnly() {
+    try {
+      await api.post('/sso/logout', {}, { _skipAuthRedirect: true });
+    } catch {
+      // Continuar con limpieza local aunque falle la red
+    }
+
     this.logoutLocal();
+
+    if (typeof BroadcastChannel !== 'undefined') {
+      const channel = new BroadcastChannel(AUTH_KEYS.LOGOUT_CHANNEL);
+      channel.postMessage({ type: 'logout', sender: TAB_ID });
+      channel.close();
+    }
+  },
+
+  async logout() {
+    await this.logoutDaughterOnly();
     window.location.href = `${MOTHER_API_URL}/logout`;
   },
 
   logoutLocal() {
-    const keysToRemove = ['access_token', 'user_data', 'pkce_verifier'];
-    keysToRemove.forEach(k => {
-      localStorage.removeItem(k);
+    const keysToRemove = [
+      AUTH_KEYS.USER_DATA,
+      AUTH_KEYS.PKCE_VERIFIER,
+      AUTH_KEYS.AUTH_REDIRECT
+    ];
+    keysToRemove.forEach((k) => {
       sessionStorage.removeItem(k);
     });
   }
