@@ -1,21 +1,26 @@
 <template>
-    <div class="space-y-6 animate-fade-in-up">
+    <div class="space-y-6 animate-surface-enter">
 
-      <!-- Welcome Card -->
-      <div v-if="authStore.user" class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 flex flex-col md:flex-row items-center justify-between">
-          <div>
-              <h2 class="text-2xl font-bold text-gray-800 dark:text-white">
-                  Hola, <span class="text-azul-cope">{{ authStore.user.name }}</span>
+      <!-- Welcome Header (Brand Focal Surface) -->
+      <div v-if="authStore.user" class="relative overflow-hidden bg-gradient-to-r from-[#013d7b] to-[#0a4f96] dark:from-[#0a274d] dark:to-[#0f3a6e] rounded-2xl border border-[#013d7b]/20 dark:border-blue-400/15 p-6 text-white flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-md">
+          <div class="pointer-events-none absolute right-0 bottom-0 h-1 w-full bg-gradient-to-r from-transparent via-[#5aba03] to-[#5aba03]"></div>
+          <div class="min-w-0">
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-white truncate">
+                  Hola, {{ authStore.user.name }}
               </h2>
-              <p class="text-gray-500 dark:text-gray-400 mt-1">
-                  Bienvenido a la App de Mercadeo
+              <p class="text-blue-100/90 text-sm sm:text-base mt-1">
+                  Panel de gestión y seguimiento — App de Mercadeo
               </p>
           </div>
-          <div>
-              <a @click="returnToPortal" class="cursor-pointer text-sm font-medium text-azul-cope hover:underline flex items-center gap-1">
+          <div class="shrink-0">
+              <button
+                  type="button"
+                  @click="returnToPortal"
+                  class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/12 hover:bg-white/20 border border-white/20 text-sm font-semibold text-white"
+              >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
                   Volver al Portal
-              </a>
+              </button>
           </div>
       </div>
 
@@ -79,25 +84,25 @@
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
           <!-- Section: Próximos Eventos -->
-          <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-                <div class="flex items-center justify-between mb-4">
-                  <h3 class="text-lg font-bold text-gray-800 dark:text-white flex items-center gap-2">
-                       <svg class="w-5 h-5 text-verde-cope" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                       Próximos Eventos <span v-if="!showTabs" class="text-sm font-normal text-gray-500 ml-1">({{ activeTab === 'general' ? 'General' : 'Mi Agencia' }})</span>
+          <div class="lg:col-span-2 bg-white dark:bg-[#0f1d33] rounded-2xl shadow-sm dark:shadow-lg border border-slate-200/80 dark:border-slate-700/60 p-5 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                  <h3 class="text-lg font-bold tracking-[-0.02em] text-slate-900 dark:text-white flex items-center gap-2">
+                       <svg class="w-5 h-5 text-verde-cope shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                       Próximos Eventos <span v-if="!showTabs" class="text-sm font-normal text-slate-500 ml-1">({{ activeTab === 'general' ? 'General' : 'Mi Agencia' }})</span>
                   </h3>
                    <!-- Tabs -->
-                  <div v-if="showTabs" class="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+                  <div v-if="showTabs" class="flex bg-slate-100 dark:bg-[#162742] rounded-xl p-1 border border-slate-200/70 dark:border-slate-700">
                       <button
                           @click="activeTab = 'general'"
-                          class="px-3 py-1 text-xs font-medium rounded-md transition"
-                          :class="activeTab === 'general' ? 'bg-white dark:bg-gray-600 text-gray-800 dark:text-white shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700'"
+                          class="px-3 py-1 text-xs font-semibold rounded-lg"
+                          :class="activeTab === 'general' ? 'bg-white dark:bg-azul-cope text-azul-cope dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'"
                       >
                           General
                       </button>
                       <button
                           @click="activeTab = 'agency'"
-                          class="px-3 py-1 text-xs font-medium rounded-md transition"
-                          :class="activeTab === 'agency' ? 'bg-white dark:bg-gray-600 text-gray-800 dark:text-white shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700'"
+                          class="px-3 py-1 text-xs font-semibold rounded-lg"
+                          :class="activeTab === 'agency' ? 'bg-white dark:bg-azul-cope text-azul-cope dark:text-white shadow-xs' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'"
                       >
                           Mi Agencia
                       </button>
@@ -105,81 +110,90 @@
               </div>
 
               <div v-if="dashboardStore.loading" class="space-y-3">
-                   <div v-for="i in 3" :key="i" class="h-16 bg-gray-100 dark:bg-gray-700 rounded animate-pulse"></div>
+                   <div v-for="i in 3" :key="i" class="h-16 bg-slate-100 dark:bg-slate-700/60 rounded-xl animate-pulse"></div>
               </div>
 
-              <div v-else-if="currentEvents.length === 0" class="text-center py-8 text-gray-500">
+              <div v-else-if="currentEvents.length === 0" class="text-center py-10 text-sm text-slate-500 dark:text-slate-400">
                   No hay eventos próximos {{ activeTab === 'agency' ? 'en tu agencia' : 'registrados' }}.
               </div>
 
-              <div v-else class="space-y-4">
+              <div v-else class="space-y-3">
                   <div
                       v-for="event in currentEvents"
                       :key="event.id"
-                      class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg border border-gray-100 dark:border-gray-700 transition group"
-                      :class="canInteract ? 'hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer' : 'cursor-default'"
+                      class="flex items-center justify-between gap-3 p-3.5 bg-slate-50/80 dark:bg-slate-900/40 rounded-xl border border-slate-200/70 dark:border-slate-700/70 transition-[background-color,border-color] duration-150 group"
+                      :class="canInteract ? 'hover:bg-slate-100/90 dark:hover:bg-slate-700/60 hover:border-slate-300 dark:hover:border-slate-600 cursor-pointer' : 'cursor-default'"
                       @click="openEventDetail(event)"
                   >
-                      <div class="flex items-center gap-4">
-                          <div class="font-bold text-2xl text-verde-cope text-center leading-none w-12">
-                              <div>{{ new Date(event.fecha_evento).getDate() }}</div>
-                              <div class="text-xs text-gray-400 uppercase">{{ getMonthShort(event.fecha_evento) }}</div>
+                      <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                          <div class="shrink-0 w-12 h-12 rounded-xl bg-[#013d7b]/8 dark:bg-[#5aba03]/15 border border-[#013d7b]/15 dark:border-[#5aba03]/25 flex flex-col items-center justify-center leading-none">
+                              <div class="font-extrabold text-lg tabular-nums text-[#013d7b] dark:text-[#5aba03]">{{ new Date(event.fecha_evento).getDate() }}</div>
+                              <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mt-0.5">{{ getMonthShort(event.fecha_evento) }}</div>
                           </div>
-                          <div>
-                              <h4 class="font-bold text-gray-800 dark:text-gray-100 group-hover:text-azul-cope">
-                                  <span>#{{ event.id }}</span> - {{ event.nombre_solicitante }}
+                          <div class="min-w-0 flex-1">
+                              <h4 :title="event.nombre_solicitante" class="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100 group-hover:text-[#013d7b] dark:group-hover:text-[#5aba03] truncate transition-colors duration-150">
+                                  <span class="font-mono text-xs text-slate-400 mr-1">#{{ event.id }}</span>{{ event.nombre_solicitante }}
                               </h4>
-                              <p class="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
-                                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                                  {{ event.lugar }}
+                              <p :title="event.lugar" class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5 truncate">
+                                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                  <span class="truncate">{{ event.lugar }}</span>
                               </p>
                           </div>
                       </div>
-                      <div class="flex items-center gap-3">
-                           <span :class="getStatusClass(event.estado)" class="px-2 py-1 text-xs font-bold rounded-full">
+                      <div class="flex items-center gap-2.5 shrink-0">
+                           <span :class="getStatusClass(event.estado)" class="px-2.5 py-1 text-[11px] font-bold rounded-full whitespace-nowrap">
                                {{ event.estado === 'RECHAZADO' ? 'DENEGADO' : event.estado }}
                            </span>
-                           <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                           <svg class="w-4 h-4 text-slate-400 transition-transform duration-150 group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                       </div>
                   </div>
               </div>
           </div>
 
           <!-- Shortcuts -->
-           <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-              <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4">Accesos Directos</h3>
-              <div class="space-y-3">
+           <div class="bg-white dark:bg-[#0f1d33] rounded-2xl shadow-sm dark:shadow-lg border border-slate-200/80 dark:border-slate-700/60 p-5 sm:p-6">
+              <h3 class="text-lg font-bold tracking-[-0.02em] text-slate-900 dark:text-white mb-4">Accesos Directos</h3>
+              <div class="space-y-2.5">
                   <router-link
                       v-if="authStore.hasPermission('gestionar_solicitudes') || authStore.hasPermission('admin_mercadeo')"
                       to="/admin/solicitudes/crear"
-                      class="block w-full text-left p-3 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-900/20 dark:text-blue-300 dark:hover:bg-blue-900/30 transition flex items-center gap-3"
+                      class="group w-full text-left p-3.5 rounded-xl bg-[#013d7b]/6 hover:bg-[#013d7b]/12 text-[#013d7b] dark:bg-blue-500/12 dark:text-blue-300 dark:hover:bg-blue-500/20 border border-[#013d7b]/10 dark:border-blue-400/15 transition-[background-color,transform] duration-150 active:scale-[0.98] flex items-center justify-between gap-3"
                   >
-                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                      <span>Nueva Solicitud</span>
+                      <span class="flex items-center gap-3 font-semibold text-sm">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        Nueva Solicitud
+                      </span>
+                      <svg class="w-4 h-4 opacity-60 transition-transform duration-150 group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                   </router-link>
                    <router-link
                       v-if="authStore.can('admin_mercadeo')"
                       to="/admin/solicitudes/seguimiento"
-                      class="block w-full text-left p-3 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-900/20 dark:text-indigo-300 dark:hover:bg-indigo-900/30 transition flex items-center gap-3"
+                      class="group w-full text-left p-3.5 rounded-xl bg-indigo-50/90 hover:bg-indigo-100/90 text-indigo-700 dark:bg-indigo-500/12 dark:text-indigo-300 dark:hover:bg-indigo-500/20 border border-indigo-200/60 dark:border-indigo-400/15 transition-[background-color,transform] duration-150 active:scale-[0.98] flex items-center justify-between gap-3"
                   >
-                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
-                      <span>Bandeja de Entrada</span>
+                      <span class="flex items-center gap-3 font-semibold text-sm">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                        Bandeja de Entrada
+                      </span>
+                      <svg class="w-4 h-4 opacity-60 transition-transform duration-150 group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                   </router-link>
                   <router-link
                       v-if="authStore.can('admin_mercadeo')"
                       to="/admin/facturas/listado"
-                      class="block w-full text-left p-3 rounded-lg bg-green-50 text-green-700 hover:bg-green-100 dark:bg-green-900/20 dark:text-green-300 dark:hover:bg-green-900/30 transition flex items-center gap-3"
+                      class="group w-full text-left p-3.5 rounded-xl bg-emerald-50/90 hover:bg-emerald-100/90 text-emerald-700 dark:bg-emerald-500/12 dark:text-emerald-300 dark:hover:bg-emerald-500/20 border border-emerald-200/60 dark:border-emerald-400/15 transition-[background-color,transform] duration-150 active:scale-[0.98] flex items-center justify-between gap-3"
                   >
-                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                      <span>Facturas</span>
+                      <span class="flex items-center gap-3 font-semibold text-sm">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        Facturas
+                      </span>
+                      <svg class="w-4 h-4 opacity-60 transition-transform duration-150 group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
                   </router-link>
               </div>
            </div>
       </div>
 
        <!-- IDS MODAL -->
-       <div v-if="showIdsModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-fade-in">
-           <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-sm p-6 relative">
+       <div v-if="showIdsModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4">
+           <div class="animate-modal-enter bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl w-full max-w-sm p-6 relative">
                 <button @click="showIdsModal = false" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
@@ -284,15 +298,7 @@ const openEventDetail = () => {
     router.push({ path: '/admin/solicitudes/seguimiento' })
 }
 
-const returnToPortal = () => {
-    const motherAppUrl = import.meta.env.VITE_MOTHER_APP_URL || 'http://localhost:5173';
-    window.location.href = `${motherAppUrl}/admin/dashboard`;
+const returnToPortal = async () => {
+    await authStore.returnToPortal();
 }
 </script>
-
-<style scoped>
-.animate-fade-in-up { animation: fadeInUp 0.5s ease-out; }
-.animate-fade-in { animation: fadeIn 0.2s ease-out; }
-@keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-</style>

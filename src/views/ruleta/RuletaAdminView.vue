@@ -403,10 +403,10 @@
                     </tr>
                     <tr v-for="g in store.giros" :key="g.id" class="hover:bg-gray-50 dark:hover:bg-gray-700/30">
                       <td class="px-4 py-2.5 text-gray-600 dark:text-gray-300 whitespace-nowrap">{{ formatFecha(g.created_at) }}</td>
-                      <td class="px-4 py-2.5 text-gray-700 dark:text-gray-200 whitespace-nowrap font-medium">
+                      <td :title="g.agencia_nombre || '-'" class="px-4 py-2.5 text-gray-700 dark:text-gray-200 max-w-[180px] truncate font-medium">
                         {{ g.agencia_nombre || '-' }}
                       </td>
-                      <td class="px-4 py-2.5 font-semibold text-gray-900 dark:text-white">{{ g.premio_nombre }}</td>
+                      <td :title="g.premio_nombre" class="px-4 py-2.5 font-semibold text-gray-900 dark:text-white max-w-[220px] truncate">{{ g.premio_nombre }}</td>
                       <td class="px-4 py-2.5">
                         <span
                           class="px-2 py-0.5 rounded-full text-xs font-semibold"
@@ -439,7 +439,7 @@
                           </button>
                         </div>
                       </td>
-                      <td class="px-4 py-2.5 text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ g.dispositivo || 'App Móvil' }}</td>
+                      <td :title="g.dispositivo || 'App Móvil'" class="px-4 py-2.5 text-gray-500 dark:text-gray-400 max-w-[180px] truncate">{{ g.dispositivo || 'App Móvil' }}</td>
                     </tr>
                   </tbody>
                 </table>

@@ -1,5 +1,5 @@
 <template>
-  <div class="p-6">
+  <div class="p-2 sm:p-6">
     <h1 class="text-2xl font-bold text-gray-800 dark:text-white mb-6">Tipos de Apoyo</h1>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -12,14 +12,11 @@
             <ul class="divide-y divide-gray-200 dark:divide-gray-700">
                 <li v-if="loading" class="p-4 text-center text-gray-500">Cargando...</li>
                 <li v-else-if="store.tiposApoyo.length === 0" class="p-4 text-center text-gray-500">No hay tipos de apoyo registrados.</li>
-                <li v-for="tipo in store.tiposApoyo" :key="tipo.id" class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700 flex justify-between items-center group">
-                    <div class="flex items-center gap-2">
-                        <span class="text-gray-900 dark:text-gray-100 font-medium">{{ tipo.nombre }}</span>
-                        <!-- Descomentar si usamos activo/inactivo -->
-                        <!-- <span class="text-xs px-2 py-1 rounded bg-green-100 text-green-800" v-if="tipo.activo">Activo</span>
-                        <span class="text-xs px-2 py-1 rounded bg-red-100 text-red-800" v-else>Inactivo</span> -->
+                <li v-for="tipo in store.tiposApoyo" :key="tipo.id" class="p-4 hover:bg-gray-50 dark:hover:bg-gray-700 flex justify-between items-start gap-3 group">
+                    <div class="flex items-center gap-2 min-w-0 flex-1">
+                        <span class="text-gray-900 dark:text-gray-100 font-medium break-words [overflow-wrap:anywhere]">{{ tipo.nombre }}</span>
                     </div>
-                    <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div class="flex gap-2 shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                          <button @click="edit(tipo)" class="text-blue-500 hover:text-blue-700 text-sm p-1">Editar</button>
                          <button @click="remove(tipo)" class="text-red-500 hover:text-red-700 text-sm p-1">Eliminar</button>
                     </div>

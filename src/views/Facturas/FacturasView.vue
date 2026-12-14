@@ -1,11 +1,11 @@
 <template>
-  <div class="p-6">
+  <div class="p-2 sm:p-6">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
       <div>
           <h1 class="text-2xl font-bold text-gray-800 dark:text-white">Facturas</h1>
           <p class="text-sm text-gray-500">Gestión y control de facturas</p>
       </div>
-      <div class="flex gap-2">
+      <div class="flex flex-wrap gap-2">
            <button
             @click="refreshData"
             class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow transition flex items-center gap-2 text-sm font-medium"
@@ -62,7 +62,7 @@
                 <span class="font-mono font-medium">Q{{ parseFloat(row.monto).toFixed(2) }}</span>
             </template>
             <template #cell-categoria="{ row }">
-                <span class="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
+                <span :title="row.categoria?.nombre || 'N/A'" class="inline-block max-w-[180px] truncate align-bottom px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
                     {{ row.categoria?.nombre || 'N/A' }}
                 </span>
             </template>

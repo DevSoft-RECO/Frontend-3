@@ -1,5 +1,5 @@
 <template>
-  <div class="p-6">
+  <div class="p-2 sm:p-6">
     <h1 class="text-2xl font-bold text-gray-800 dark:text-white mb-6">Carga de Evidencias</h1>
 
     <!-- Toggle: Pendientes vs Historico -->
@@ -14,25 +14,25 @@
     </div>
 
     <!-- TABLA -->
-    <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow overflow-x-auto custom-scrollbar">
         <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
             <thead class="bg-gray-50 dark:bg-gray-900">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Solicitante</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Responsable</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Estado</th>
-                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Acciones</th>
+                    <th scope="col" class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase whitespace-nowrap">ID</th>
+                    <th scope="col" class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase whitespace-nowrap">Solicitante</th>
+                    <th scope="col" class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase whitespace-nowrap">Responsable</th>
+                    <th scope="col" class="px-4 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase whitespace-nowrap">Estado</th>
+                    <th scope="col" class="px-4 sm:px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase whitespace-nowrap">Acciones</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
                 <tr v-if="loading" class="text-center"><td colspan="5" class="py-4">Cargando...</td></tr>
                 <tr v-else-if="requests.length === 0" class="text-center"><td colspan="5" class="py-4 text-gray-500">No hay solicitudes en este estado</td></tr>
                 <tr v-for="req in requests" :key="req.id" class="hover:bg-gray-50 dark:hover:bg-gray-700">
-                    <td class="px-6 py-4 text-sm dark:text-white">#{{ req.id }}</td>
-                    <td class="px-6 py-4 text-sm dark:text-gray-300">{{ req.nombre_solicitante }}</td>
-                    <td class="px-6 py-4 text-sm dark:text-gray-300">{{ req.responsable_asignado }}</td>
-                    <td class="px-6 py-4">
+                    <td class="px-4 sm:px-6 py-4 whitespace-nowrap text-sm dark:text-white">#{{ req.id }}</td>
+                    <td class="px-4 sm:px-6 py-4 max-w-[240px] break-words [overflow-wrap:anywhere] text-sm dark:text-gray-300">{{ req.nombre_solicitante }}</td>
+                    <td class="px-4 sm:px-6 py-4 max-w-[220px] break-words [overflow-wrap:anywhere] text-sm dark:text-gray-300">{{ req.responsable_asignado }}</td>
+                    <td class="px-4 sm:px-6 py-4 whitespace-nowrap">
                         <span :class="req.estado === 'FINALIZADO' ? 'bg-gray-100 text-gray-800' : 'bg-green-100 text-green-800'" class="px-2 text-xs font-semibold rounded-full">
                             {{ req.estado }}
                         </span>

@@ -1,13 +1,194 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-
-
 @theme {
+  --color-azul-cope: #013d7b;
+  --color-azul-cope-deep: #061830;
+  --color-verde-cope: #7AC215;
+  --color-gris-cope: #ededed;
+}
 
+:root {
+  --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-expo: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
 
---color-azul-cope: #013d7b;
---color-verde-cope: #5aba03;
---color-gris-cope: #EDEDED;
+/* Browser surfaces: selection, caret, focus rings, tabular numbers */
+::selection {
+  background-color: rgba(1, 61, 123, 0.18);
+  color: #013d7b;
+}
 
+.dark ::selection {
+  background-color: rgba(122, 194, 21, 0.28);
+  color: #f8fafc;
+}
+
+input,
+textarea,
+select {
+  caret-color: #013d7b;
+}
+
+.dark input,
+.dark textarea,
+.dark select {
+  caret-color: #7AC215;
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #013d7b;
+  outline-offset: 2px;
+}
+
+.dark :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: #7AC215;
+}
+
+table {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile press feedback (Emil Kowalski: buttons must feel responsive) */
+button:not(:disabled) {
+  transition-property: transform, background-color, border-color, color, box-shadow, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out-expo);
+}
+
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+/* Custom scrollbars themed to brand */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(100, 116, 139, 0.35);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(1, 61, 123, 0.55);
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(122, 194, 21, 0.55);
+}
+
+/* SweetAlert2 sincronizado con modo claro y oscuro */
+.swal2-popup {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #0f172a !important;
+  border-radius: 20px !important;
+  box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.18) !important;
+}
+
+.swal2-title {
+  color: #0f172a !important;
+}
+
+.swal2-html-container {
+  color: #475569 !important;
+}
+
+.swal2-confirm {
+  background-color: #013d7b !important;
+  border-radius: 12px !important;
+}
+
+.swal2-cancel {
+  background-color: #e2e8f0 !important;
+  color: #334155 !important;
+  border-radius: 12px !important;
+}
+
+.dark .swal2-popup {
+  background: rgba(15, 29, 51, 0.96) !important;
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55) !important;
+}
+
+.dark .swal2-title,
+.dark .swal2-html-container {
+  color: #f1f5f9 !important;
+}
+
+.dark .swal2-confirm {
+  background-color: #2563eb !important;
+}
+
+.dark .swal2-cancel {
+  background-color: rgba(148, 163, 184, 0.18) !important;
+  color: #e2e8f0 !important;
+}
+
+/* Purposeful enter transitions (never scale(0), always < 300ms ease-out) */
+@keyframes surfaceEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-surface-enter {
+  animation: surfaceEnter 220ms var(--ease-out-expo) both;
+}
+
+.animate-modal-enter {
+  animation: modalEnter 180ms var(--ease-out-expo) both;
+}
+
+/* Hover-only elevation gated to fine pointer devices (prevents sticky hover on touch) */
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift {
+    transition: transform 160ms var(--ease-out-expo), box-shadow 160ms var(--ease-out-expo), border-color 160ms ease;
+  }
+  .hover-lift:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Accessibility: respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active,
+  .hover-lift:hover {
+    transform: none;
+  }
+  .animate-surface-enter,
+  .animate-modal-enter {
+    animation-duration: 120ms;
+    transform: none;
+  }
 }

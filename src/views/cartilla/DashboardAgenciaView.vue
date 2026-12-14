@@ -320,24 +320,24 @@
           <button @click="modalCartillasLlenasShow = false" class="text-gray-400 hover:text-white text-xl cursor-pointer">✕</button>
         </div>
 
-        <div class="p-6 overflow-y-auto">
-          <table class="w-full text-left text-xs">
+        <div class="p-4 sm:p-6 overflow-y-auto overflow-x-auto custom-scrollbar">
+          <table class="min-w-full text-left text-xs">
             <thead class="bg-gray-50 dark:bg-gray-800 text-gray-500 uppercase font-extrabold">
               <tr>
-                <th class="px-3 py-2.5">Código</th>
-                <th class="px-3 py-2.5">ID Asociado</th>
-                <th class="px-3 py-2.5">Acción</th>
-                <th class="px-3 py-2.5">Monto</th>
-                <th class="px-3 py-2.5 text-center">Stickers</th>
-                <th class="px-3 py-2.5">Fecha</th>
+                <th scope="col" class="px-3 py-2.5 whitespace-nowrap">Código</th>
+                <th scope="col" class="px-3 py-2.5 whitespace-nowrap">ID Asociado</th>
+                <th scope="col" class="px-3 py-2.5 whitespace-nowrap">Acción</th>
+                <th scope="col" class="px-3 py-2.5 whitespace-nowrap">Monto</th>
+                <th scope="col" class="px-3 py-2.5 text-center whitespace-nowrap">Stickers</th>
+                <th scope="col" class="px-3 py-2.5 whitespace-nowrap">Fecha</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
               <tr v-for="item in data.cartillas_llenas_detalle" :key="item.id" class="hover:bg-gray-50/50 dark:hover:bg-gray-800/50">
-                <td class="px-3 py-3 font-mono font-bold text-gray-700 dark:text-gray-300">{{ item.codigo }}</td>
-                <td class="px-3 py-3 font-mono font-bold text-emerald-600 dark:text-emerald-400">{{ item.codigo_cliente }}</td>
-                <td class="px-3 py-3 font-bold text-gray-900 dark:text-white">{{ item.accion }}</td>
-                <td class="px-3 py-3 font-bold text-gray-900 dark:text-white">Q {{ Number(item.monto).toLocaleString('es-GT', { minimumFractionDigits: 2 }) }}</td>
+                <td class="px-3 py-3 font-mono font-bold text-gray-700 dark:text-gray-300 whitespace-nowrap">{{ item.codigo }}</td>
+                <td class="px-3 py-3 font-mono font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">{{ item.codigo_cliente }}</td>
+                <td :title="item.accion" class="px-3 py-3 font-bold text-gray-900 dark:text-white max-w-[180px] truncate">{{ item.accion }}</td>
+                <td class="px-3 py-3 font-bold text-gray-900 dark:text-white whitespace-nowrap">Q {{ Number(item.monto).toLocaleString('es-GT', { minimumFractionDigits: 2 }) }}</td>
                 <td class="px-3 py-3 text-center">
                   <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
                     ⭐ {{ item.stickers }}

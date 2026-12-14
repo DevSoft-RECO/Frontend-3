@@ -2,7 +2,7 @@
   <!-- Versión compatible: Siempre mostramos el contenedor si existe el objeto de paginación, 
        pero ocultamos los controles si solo hay una página para no confundir, 
        o los dejamos desactivados. Decidimos mostrar al menos la info de página. -->
-  <div class="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6 dark:bg-gray-800 dark:border-gray-700" v-if="totalPages > 0">
+  <div class="flex items-center justify-between border-t border-slate-200/80 bg-white px-4 py-3 sm:px-6 dark:bg-[#0f1d33] dark:border-slate-700/60" v-if="totalPages > 0">
     
     <!-- Mobile view: Simplificado (eliminamos sm:hidden si causa problemas, pero lo mantenemos con clases más estándar) -->
     <div class="flex flex-1 justify-between sm:hidden">
@@ -49,8 +49,8 @@
                     @click="goToPage(page)"
                     :class="[
                         page === currentPage
-                            ? 'z-10 bg-indigo-600 text-white border-indigo-600'
-                            : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300',
+                            ? 'z-10 bg-azul-cope text-white border-azul-cope'
+                            : 'bg-white border-slate-300 text-slate-600 hover:bg-slate-50 dark:bg-[#162742] dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700',
                         'relative inline-flex items-center px-4 py-2 border text-sm font-medium'
                     ]"
                 >
