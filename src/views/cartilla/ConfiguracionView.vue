@@ -92,9 +92,20 @@
             <input type="checkbox" v-model="formMecanica.plazo_fijo_unico_diario" class="w-5 h-5 accent-emerald-500 rounded" />
             <div>
               <span class="text-sm font-bold text-gray-900 dark:text-white block">Regla Plazo Fijo Diario</span>
-              <span class="text-xs text-gray-500 dark:text-gray-400">Sólo el primer PF otorga stickers</span>
+              <span class="text-xs text-gray-500 dark:text-gray-400">
+                Máximo {{ formMecanica.plazo_fijo_limite_diario || 2 }} PF por día ({{ (formMecanica.plazo_fijo_limite_diario || 2) * (formMecanica.stickers_plazo_fijo || 15) }} stickers/día)
+              </span>
             </div>
           </label>
+          <div v-if="formMecanica.plazo_fijo_unico_diario">
+            <label class="block text-xs font-bold text-gray-500 dark:text-gray-400 uppercase mb-1">Límite de Plazos Fijos por Día</label>
+            <input
+              type="number"
+              min="1"
+              v-model.number="formMecanica.plazo_fijo_limite_diario"
+              class="w-full bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl px-4 py-2 text-gray-900 dark:text-white text-sm"
+            />
+          </div>
 
           <button
             v-if="!candados.mecanica"
@@ -203,7 +214,8 @@ const formMecanica = ref({
   stickers_cartilla_completa: 30,
   prefijo_cuenta: '126',
   digitos_cuenta: 15,
-  plazo_fijo_unico_diario: true
+  plazo_fijo_unico_diario: true,
+  plazo_fijo_limite_diario: 2
 })
 
 onMounted(async () => {
@@ -214,7 +226,9 @@ onMounted(async () => {
   if (configStore.configuraciones.mecanica) {
     const rawMecanica = configStore.configuraciones.mecanica
     formMecanica.value = {
+      ...formMecanica.value,
       ...rawMecanica,
+      plazo_fijo_limite_diario: rawMecanica.plazo_fijo_limite_diario ?? 2,
       fecha_inicio: extraertecha(rawMecanica.fecha_inicio),
       fecha_fin: extraertecha(rawMecanica.fecha_fin, true)
     }

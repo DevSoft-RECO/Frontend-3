@@ -160,7 +160,7 @@
               {{ previewStickers.detalle_existente }}
             </p>
             <p class="text-[11px] text-amber-600 dark:text-amber-400 italic">
-              * El sistema registrará la participación para control, pero asignará 0 stickers debido al límite de 1 Plazo Fijo por día.
+              * El sistema registrará la participación para control, pero asignará 0 stickers debido al límite diario de Plazos Fijos (máximo 2 por día / 30 stickers).
             </p>
           </div>
         </div>
